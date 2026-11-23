@@ -7,9 +7,9 @@
  *  - everything else (the page itself, anything without a version): network first, so a new deploy shows up at once;
  *    the cache answers only when offline.
  */
-const CACHE = 'eh-shell-v4';
+const CACHE = 'eh-shell-v5';
 const SHELL = [
-  '/', '/index.html', '/style.css', '/app.js', '/i18n.js', '/manifest.webmanifest',
+  '/', '/index.html', '/style.css', '/app.js', '/i18n.js', '/i18n-plan.js', '/plan.js', '/manifest.webmanifest',
   '/icon.svg', '/icon-192.png', '/icon-512.png',
   '/vendor/leaflet/leaflet.css', '/vendor/leaflet/leaflet.js',
   '/vendor/maplibre/maplibre-gl.css', '/vendor/maplibre/maplibre-gl.js', '/vendor/maplibre/leaflet-maplibre-gl.js',
