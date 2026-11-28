@@ -29,6 +29,8 @@
 <script defer src="vendor/maplibre/maplibre-gl.js"></script>
 <script defer src="vendor/maplibre/leaflet-maplibre-gl.js"></script>
 <script defer src="i18n.js"></script>
+<script defer src="i18n-plan.js"></script>
+<script defer src="plan.js"></script>
 <script defer src="app.js"></script>
 <script>
   window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
@@ -45,6 +47,7 @@
     <input id="q" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search stop, line or operator" data-i18n-ph="search_ph">
     <ul id="suggest" class="suggest" hidden></ul>
   </search>
+  <button id="btn-directions" type="button" class="icon-btn" data-i18n-title="plan_title" title="Directions" aria-label="Directions"></button>
   <button id="btn-locate" type="button" class="icon-btn" data-i18n-title="nearby" title="Nearby stops" aria-label="Nearby stops"></button>
   <div class="quick">
     <div class="lang-wrap">
