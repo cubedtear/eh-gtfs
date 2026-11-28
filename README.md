@@ -304,9 +304,10 @@ bus would take one request per active stop, which is too much for that site (it 
 it prints its own SQL in the answer), for a gain of about 60 m. So it is **not** used for the map. If someone wants
 live "next bus" times in the stop view (the estimate is good there), it would be done like the Lurraldebus arrivals.
 
-It is enabled for Dbus and Bizkaibus (Bizkaibus: snapshots 130-215 s old; not moved the median error is about 700 m,
-advanced 450 m). Other feeds of the same publisher are as old (Metro Bilbao 150 s, Alavabus 120 s, Tuvisa 95 s; Renfe
-11 s) and could be added. `ADVANCE_FIXES=dbus,bizkaibus,...` changes the operators, `ADVANCE_FIXES=none` turns it off.
+It is enabled for Dbus, Bizkaibus, Metro Bilbao, Alavabus and Tuvisa (Bizkaibus: snapshots 130-215 s old; not moved the
+median error is about 700 m, advanced 450 m; Metro Bilbao 150 s old, Alavabus 120 s, Tuvisa 95 s; Renfe, 11 s, is not
+moved). Dbus and Bizkaibus were measured; the other three have not been measured yet.
+`ADVANCE_FIXES=dbus,bizkaibus,...` changes the operators, `ADVANCE_FIXES=none` turns it off.
 
 ### Bizkaibus: positions from the stop arrival service
 

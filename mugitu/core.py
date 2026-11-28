@@ -1450,9 +1450,9 @@ ADVANCE_MIN_S = 5          # younger fixes are used as they are
 ADVANCE_MAX_OFF_M = 120    # a fix further than this from its route is off route: left alone
 # Operators whose positions are advanced: those whose feed is written well after the fixes (Dbus: about 2.5 minutes
 # on average, the feed is rebuilt once a minute and each bus reports about every 90 s; Bizkaibus: 130-215 s, one
-# snapshot about every two minutes). ADVANCE_FIXES=<slug,slug> changes the list and ADVANCE_FIXES=none turns the
-# correction off.
-ADVANCE_OPERATORS = {s.strip() for s in os.environ.get("ADVANCE_FIXES", "dbus,bizkaibus").split(",")} - {"", "none", "0"}
+# snapshot about every two minutes; Metro Bilbao 150 s, Alavabus 120 s, Tuvisa 95 s). ADVANCE_FIXES=<slug,slug>
+# changes the list and ADVANCE_FIXES=none turns the correction off.
+ADVANCE_OPERATORS = {s.strip() for s in os.environ.get("ADVANCE_FIXES", "dbus,bizkaibus,metro_bilbao,alavabus,tuvisa").split(",")} - {"", "none", "0"}
 
 
 def _time_knots(rows, dists):
