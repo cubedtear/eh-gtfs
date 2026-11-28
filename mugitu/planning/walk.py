@@ -18,7 +18,7 @@ import time
 import urllib.error
 import urllib.request
 
-from store import haversine
+from ..gtfs.store import haversine
 
 log = logging.getLogger("mugitu.walk")
 

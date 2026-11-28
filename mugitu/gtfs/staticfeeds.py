@@ -25,7 +25,9 @@ import os
 import zipfile
 from datetime import date, datetime, timedelta
 
-FEEDS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "feeds")
+from .. import paths
+
+FEEDS_DIR = paths.FEEDS_DIR
 BUILDER_VERSION = 1          # bump when the way a feed is turned into GTFS changes: the operator is re-imported
 
 _WEEK = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")

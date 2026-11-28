@@ -35,7 +35,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from collections import deque
 
-from lurraldebus import _Bucket          # the same token bucket
+from .lurraldebus import _Bucket          # the same token bucket
 
 log = logging.getLogger("moveuskadi")
 

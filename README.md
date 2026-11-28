@@ -8,21 +8,21 @@ has a region (`eus`, `nav`, `ipar`) and the UI lists them side by side.
 
 | Area | Source | Operators |
 |---|---|---|
-| Euskadi | Open Data Euskadi / MovEuskadi (`data-index.json`, read by `core.py`) | all of them (Euskotren, Bizkaibus, Lurraldebus, ...) |
-| Ipar Euskal Herria | transport.data.gouv.fr (configured in `sources.py`) | Txik Txak |
+| Euskadi | Open Data Euskadi / MovEuskadi (`data-index.json`, read by `mugitu/core.py`) | all of them (Euskotren, Bizkaibus, Lurraldebus, ...) |
+| Ipar Euskal Herria | transport.data.gouv.fr (configured in `mugitu/gtfs/sources.py`) | Txik Txak |
 | Ipar Euskal Herria | SNCF open data (GTFS) and its real-time feeds via transport.data.gouv.fr | SNCF trains: TER, Intercités, TGV (Hendaye, Biarritz, Bayonne, Cambo, Donibane Garazi...) |
-| Nafarroa | Spanish Ministry's National Access Point, NAP (`sources.py`, needs `NAP_API_KEY`) | Interurbano de Navarra, Villavesas (Comarca de Pamplona) |
+| Nafarroa | Spanish Ministry's National Access Point, NAP (`mugitu/gtfs/sources.py`, needs `NAP_API_KEY`) | Interurbano de Navarra, Villavesas (Comarca de Pamplona) |
 | Nafarroa | PDFs typed by hand (`feeds/`, see below) | La Baztanesa (Elizondo - Pamplona - Donostia) |
 | Several areas | NAP and renfe.com | ALSA (NAP), Renfe Cercanias, Renfe Larga y Media Distancia |
 
-Adding an operator outside the MovEuskadi index is one entry in `sources.py` (dataset id, resource ids, region and
+Adding an operator outside the MovEuskadi index is one entry in `mugitu/gtfs/sources.py` (dataset id, resource ids, region and
 optional quirks). Everything after that (import, real time, UI) is shared.
 
 ### La Baztanesa (no GTFS: transcribed from PDFs)
 
 La Baztanesa publishes three scanned PDFs (https://www.labaztanesa.com/c_horarios.html), images without a text layer,
 so there is nothing to download or parse. The timetable was read from the PDFs and typed once into
-`feeds/labaztanesa.json`; `staticfeeds.py` turns it into a GTFS at import time and from there it is an operator like
+`feeds/labaztanesa.json`; `mugitu/gtfs/staticfeeds.py` turns it into a GTFS at import time and from there it is an operator like
 any other (no real time).
 
 - **Checkable:** `tables` repeats each printed table column by column (a `null` is a grey cell), so every row can be
@@ -45,7 +45,7 @@ any other (no real time).
   calls the router. Run it again only when stops or patterns change.
 
 To add another operator that only has PDFs: copy the structure of `feeds/labaztanesa.json`, add an entry with
-`"static_feed": "<name>"` to `sources.py`, and run `tools/make_shapes.py <name>`.
+`"static_feed": "<name>"` to `mugitu/gtfs/sources.py`, and run `tools/make_shapes.py <name>`.
 
 ### NAP (Nafarroa, ALSA)
 
@@ -69,7 +69,7 @@ of its last stop. Villavesas stops are named by street only (no town), as publis
 ### API keys (Txik Txak)
 
 The Txik Txak feeds are hosted by Mecatran and need `?apiKey=...`, which may change. No key is stored in the code.
-`sources.py` resolves the URLs from the portal at run time: it asks the dataset API of transport.data.gouv.fr for the
+`mugitu/gtfs/sources.py` resolves the URLs from the portal at run time: it asks the dataset API of transport.data.gouv.fr for the
 resources, follows the permanent data.gouv.fr link (a 302 that always points to the publisher's current keyed URL),
 and falls back to the dataset's `original_url` and then to the last URLs that worked (`data/sources.json`).
 They are resolved again every 30 minutes and immediately after a 401/403 from a feed or from the GTFS download
@@ -112,7 +112,23 @@ Paris - Hendaye...) and the real-time entities are cut to them.
 Python 3.9+ standard library only, no pip install needed. On first start the server downloads every
 operator's GTFS zip and builds SQLite databases in `data/db/` (about 40 s). It refreshes them when the
 index (`data-index.json`) reports a newer timetable. Real-time `.pb` feeds are fetched on demand
-(15 s cache) and decoded by a built-in protobuf reader (`gtfsrt.py`).
+(15 s cache) and decoded by a built-in protobuf reader (`mugitu/live/gtfsrt.py`).
+
+## Project layout
+
+    server.py            launcher (same as `python3 -m mugitu`)
+    mugitu/              the backend, standard library only
+      server.py          HTTP server, JSON API, security headers
+      core.py            operators, vehicles, departures, trackers (ties the rest together)
+      paths.py           repository folders: data/, feeds/, static/
+      gtfs/              timetable data: store.py (SQLite import/queries), sources.py (where each feed comes from),
+                         staticfeeds.py (hand-typed feeds), region.py (territory outline)
+      live/              real-time providers: gtfsrt.py (protobuf reader), lurraldebus.py, bizkaibus.py, villavesa.py
+      planning/          directions: planner.py, walk.py (walking router client), places.py + places.json
+    static/              the web app (HTML, JS, CSS, service worker, icons)
+    feeds/               timetables typed by hand from PDFs (+ their shapes)
+    tools/               one-off generators (make_places.py, make_region.py, make_shapes.py)
+    data/                downloaded GTFS and SQLite databases (runtime, not in git)
 
 ## Notes
 
@@ -125,7 +141,7 @@ index (`data-index.json`) reports a newer timetable. Real-time `.pb` feeds are f
   arrival data, Euskotren / Lurraldebus / Txik Txak: dashed outline) and `sched` (operator without any live data,
   e.g. Navarra interurban: position computed from the timetable only, drawn faded with a dotted
   outline below the others; zoomed out, the count bubbles include every kind alike). Each kind can be shown or hidden in the Filters tab.
-- AlavaBus encodes entity timestamps as local time; `LOCAL_EPOCH` in `core.py` corrects this.
+- AlavaBus encodes entity timestamps as local time; `LOCAL_EPOCH` in `mugitu/core.py` corrects this.
 - The Renfe feeds cover all of Spain; see "Limited to Euskal Herria" below.
 - Renfe's servers give the same file slightly different `Last-Modified` / `ETag` values (seconds apart), so a file
   counts as new only when its date differs by more than 10 minutes or its size changes (`sources._same_file`);
@@ -152,7 +168,7 @@ The page has a Content-Security-Policy built when `index.html` is rendered (`ser
 origin, the external scripts the page itself loads (analytics) and its inline scripts **by hash**, so editing an
 inline script needs no change; styles only as attributes, no `<style>` blocks; images and requests only to this origin,
 OpenFreeMap and OpenStreetMap tiles; workers from `blob:` (MapLibre); no framing; no plugins. If you add another
-external host (a tile server, an API) add it to `MAP_HOSTS` / `RASTER_HOSTS` in `server.py`, or the browser blocks it
+external host (a tile server, an API) add it to `MAP_HOSTS` / `RASTER_HOSTS` in `mugitu/server.py`, or the browser blocks it
 (the console shows the violation).
 
 ## Colour scheme
@@ -198,7 +214,7 @@ only it, picking more adds them (live and by date) whenever two or more lines ca
 ## Limited to Euskal Herria
 
 Everything shown is limited to Euskal Herria (outline: OpenStreetMap relation 11107464, simplified to about
-1000 points in `region.py`; `python3 tools/make_region.py` rebuilds it). The rule is applied to every operator
+1000 points in `mugitu/gtfs/region.py`; `python3 tools/make_region.py` rebuilds it). The rule is applied to every operator
 when its timetable is imported: **a trip is kept only if at least one of its stops is inside the territory**.
 A trip that is kept keeps all its stops, so a line that leaves the territory still shows where it goes; a line
 whose stops are all outside is not stored, so it appears nowhere (map, lines, search, departures, alerts).
@@ -221,15 +237,15 @@ API: `/api/departures?...&date=YYYYMMDD`, `/api/route_schedule?agency&route&date
 
 The seven "(Lurraldebus)" operators in Gipuzkoa publish empty GTFS-RT feeds, but lurraldebus.eus has a
 real-time page per stop (`https://lurraldebus.eus/real/result/0/<stop_id>`, same stop ids as the GTFS). It lists
-the next bus of every line with minutes left and the occupancy reported by the vehicle. `lurraldebus.py` reads it
-(`core.py`, section "Lurraldebus live arrivals", does the rest):
+the next bus of every line with minutes left and the occupancy reported by the vehicle. `mugitu/live/lurraldebus.py` reads it
+(`mugitu/core.py`, section "Lurraldebus live arrivals", does the rest):
 
 - Both Renfe timetables are read straight from Renfe, not from the MovEuskadi copy: Cercanias
   (`ssl.renfe.com/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip`) and long/medium distance
   (`ssl.renfe.com/gtransit/Fichero_AV_LD/google_transit.zip`, Alvia/Intercity/Regional/Avant; no high speed
   reaches Euskal Herria). Long-distance lines have no name in the feed, so they are named
   "first stop → last stop". Only Cercanias has real time: Renfe's national feeds (`gtfsrt.renfe.com`:
-  vehicle positions, trip updates, alerts), set in `sources.py` next to the static GTFS.
+  vehicle positions, trip updates, alerts), set in `mugitu/gtfs/sources.py` next to the static GTFS.
 - Each prediction is matched to the scheduled trip it most likely belongs to (same line, closest scheduled time,
   same direction) and stored as a synthetic trip update. Station departures then show live times, trip pages show
   the delay carried to the other stops, and buses appear on the map as estimated (dashed) vehicles, like Euskotren.
@@ -298,7 +314,7 @@ Bizkaibus publishes one snapshot of all its buses (a single timestamp), rebuilt 
 the vehicles of each snapshot afresh (`<snapshot time>_<n>`), so the ids change every time: the app identifies a bus by
 its trip instead (stable markers, and no junk label). Advancing the snapshot along the timetable is not enough for
 buses that run fast on long stretches, but bizkaia.eus has a service that tells, for a stop, how many minutes **and
-metres** the next two buses of every line still have to travel (`bizkaibus.py`, no key, 0.5 s per answer). The metres
+metres** the next two buses of every line still have to travel (`mugitu/live/bizkaibus.py`, no key, 0.5 s per answer). The metres
 place the bus on its route right now.
 
 - **Matching.** The answer has no bus id: the line's buses before the stop are taken from the latest snapshot in the
@@ -327,11 +343,11 @@ place the bus on its route right now.
 ## Villavesas live GPS
 
 Villavesas (Comarca de Pamplona) publishes no GTFS-RT, but its web map (tuvillavesa.es/eu/interactive-map) shows
-live buses from a SIRI-VM service, one request per line (`villavesa.py`). The positions are real GPS, so they are
+live buses from a SIRI-VM service, one request per line (`mugitu/live/villavesa.py`). The positions are real GPS, so they are
 drawn as `gps` vehicles, like Bizkaibus or Dbus.
 
 - The service needs a bearer token (a JWT valid for 5 minutes). The web page gets it from a Next.js server action
-  without any login; `villavesa.py` calls the same action when it needs a token. Nothing is configured or stored.
+  without any login; `mugitu/live/villavesa.py` calls the same action when it needs a token. Nothing is configured or stored.
   The action is identified by a hash that changes when the site is rebuilt: when it stops answering, the page's
   scripts are scanned for hashes and each one is tried until one returns a JWT.
 - Each `VehicleJourneyRef` is the GTFS `trip_id` of the NAP dataset, so a bus is tied to its scheduled trip (trip
@@ -352,7 +368,7 @@ The top bar has a *Directions* button (and every stop has "from here" / "to here
 and the app finds how to get there by walking and by every operator's services, mixing them freely.
 
 - **Start and destination** can be your location, a stop or station, a town or neighbourhood (a gazetteer of
-  4,883 places in `places.json`, searched in Basque, Spanish and French, offline), or any point: choose it on the
+  4,883 places in `mugitu/planning/places.json`, searched in Basque, Spanish and French, offline), or any point: choose it on the
   map, or right-click / long-press the map ("Directions from here / to here"). A pinned point can be dragged.
 - **When**: *Now* uses the live data (delays, cancellations, skipped stops, Lurraldebus arrivals) exactly as the stop
   screens do; *Leave* and *Arrive* take a date and a time and use the published timetables only. "Earlier options" and
@@ -363,7 +379,7 @@ and the app finds how to get there by walking and by every operator's services, 
 
 ### How it works
 
-- `planner.py` reads every operator's timetable into memory once (about 5 s, 300 MB for all of Euskal Herria): trips
+- `mugitu/planning/planner.py` reads every operator's timetable into memory once (about 5 s, 300 MB for all of Euskal Herria): trips
   that call at the same stops are grouped into patterns with their times in columns. It then runs **RAPTOR** (rounds of
   "ride one more vehicle") for the fastest journey with 1, 2, 3, 4 and 5 vehicles. Searching backwards in time
   ("arrive by") is the same search over a mirrored timetable. A search takes 0.1 to 2 seconds.
@@ -409,8 +425,8 @@ app with `VALHALLA_URL=http://127.0.0.1:8002 python3 server.py` (that is also th
 
 ### The gazetteer
 
-`places.json` comes from OpenStreetMap (ODbL). To refresh it: `python3 tools/make_places.py` (asks the Overpass API once,
-keeps the places inside the territory outline of `region.py`).
+`mugitu/planning/places.json` comes from OpenStreetMap (ODbL). To refresh it: `python3 tools/make_places.py` (asks the Overpass API once,
+keeps the places inside the territory outline of `mugitu/gtfs/region.py`).
 
 
 ## Docker

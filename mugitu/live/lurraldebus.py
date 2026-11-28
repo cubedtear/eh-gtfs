@@ -28,7 +28,7 @@ import urllib.request
 from collections import deque
 from datetime import datetime
 
-from store import TZ
+from ..gtfs.store import TZ
 
 log = logging.getLogger("moveuskadi.lurraldebus")
 

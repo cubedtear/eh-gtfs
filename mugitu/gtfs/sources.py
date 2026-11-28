@@ -40,8 +40,7 @@ import urllib.error
 import urllib.request
 from email.utils import parsedate_to_datetime
 
-import staticfeeds
-import store
+from . import staticfeeds, store
 
 log = logging.getLogger("moveuskadi.sources")
 

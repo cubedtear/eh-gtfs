@@ -19,7 +19,7 @@ import time
 import urllib.request
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import staticfeeds  # noqa: E402
+from mugitu.gtfs import staticfeeds  # noqa: E402
 
 ROUTER = os.environ.get("ROUTER_URL", "https://router.project-osrm.org/route/v1/driving/")
 TOLERANCE_M = 8.0

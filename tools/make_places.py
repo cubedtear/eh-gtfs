@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Builds places.json: the towns, villages, hamlets and neighbourhoods of Euskal Herria, for the "from / to" search
+"""Builds mugitu/planning/places.json: the towns, villages, hamlets and neighbourhoods of Euskal Herria, for the "from / to" search
 of the journey planner. Run it from the repository root when you want fresh data:
 
     python3 tools/make_places.py
 
 It asks the Overpass API of OpenStreetMap for every `place=*` node in the bounding box of Euskal Herria and keeps the
-ones inside the territory outline (region.py). The result is written next to the code, so the app never needs a
+ones inside the territory outline (mugitu/gtfs/region.py). The result is written next to the code, so the app never needs a
 third-party geocoder while it runs. Data (c) OpenStreetMap contributors, ODbL.
 
 places.json is a list of [name, lat, lon, type, population, {lang: name}, [other names]].
@@ -18,7 +18,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-import region  # noqa: E402
+from mugitu.gtfs import region  # noqa: E402
 
 BBOX = "41.95,-3.45,43.6,-0.7"
 TYPES = "city|town|village|suburb|quarter|neighbourhood|hamlet|borough"
@@ -67,7 +67,7 @@ def main():
         seen.add(key)
         out.append([name, round(lat, 5), round(lon, 5), tags["place"], pop, names, others[:4]])
     out.sort(key=lambda p: (-p[4], p[0]))
-    path = os.path.join(ROOT, "places.json")
+    path = os.path.join(ROOT, "mugitu", "planning", "places.json")
     with open(path, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     kinds = {}

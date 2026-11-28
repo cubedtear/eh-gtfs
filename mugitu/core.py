@@ -15,15 +15,9 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date as date_cls, datetime, timedelta
 
-import gtfsrt
-import lurraldebus
-import bizkaibus
-import region
-import sources
-import staticfeeds
-import store
-import villavesa
-from store import TZ, AgencyDB, candidate_days, haversine, norm, service_midnight
+from .gtfs import region, sources, staticfeeds, store
+from .live import bizkaibus, gtfsrt, lurraldebus, villavesa
+from .gtfs.store import TZ, AgencyDB, candidate_days, haversine, norm, service_midnight
 
 log = logging.getLogger("moveuskadi")
 

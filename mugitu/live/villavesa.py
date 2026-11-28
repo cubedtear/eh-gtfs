@@ -39,7 +39,7 @@ import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
-import sources
+from ..gtfs import sources
 
 log = logging.getLogger("moveuskadi")
 

@@ -24,9 +24,9 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
-import core
-import walk
-from store import TZ, service_midnight
+from .. import core
+from ..gtfs.store import TZ, service_midnight
+from . import walk
 
 log = logging.getLogger("mugitu.planner")
 

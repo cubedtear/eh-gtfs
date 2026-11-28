@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild region.py: the Euskal Herria outline, simplified from OpenStreetMap relation 11107464.
+"""Rebuild mugitu/gtfs/region.py: the Euskal Herria outline, simplified from OpenStreetMap relation 11107464.
 
     python3 tools/make_region.py [tolerance_degrees]      # default 0.002 (about 200 m)
 
@@ -64,7 +64,7 @@ def main():
         s = douglas_peucker(ring + [ring[0]], eps)[:-1]
         if len(s) >= 3:
             rings.append([[round(x, 4), round(y, 4)] for x, y in s])
-    out = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "region.py")
+    out = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "mugitu", "gtfs", "region.py")
     template = open(out, encoding="utf-8").read()
     i = template.index("RINGS = ")
     head, tail = template[:i], template[template.index("\n", i) + 1:]      # keep the code around the data line

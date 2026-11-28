@@ -10,12 +10,14 @@ import threading
 import unicodedata
 import zipfile
 
-import region
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
+from .. import paths
+from . import region
+
 TZ = ZoneInfo("Europe/Madrid")
-DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+DATA_DIR = paths.DATA_DIR
 DB_DIR = os.path.join(DATA_DIR, "db")
 
 # National feeds (Renfe, all of Spain). Every operator is cut to Euskal Herria at import (see import_gtfs): a trip is
